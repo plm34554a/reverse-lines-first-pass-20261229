@@ -13,7 +13,10 @@
 //
 // Two modes: with a path argument, read that file and write to stdout
 // (the brief's interface). With no argument, read the single *.in file in
-// /input and write /output/<id>.out (the grader's interface).
+// the input directory and write <id>.out into the output directory (the
+// grader's interface). Those directories are /input and /output, unless
+// MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR name them instead, as the kit's
+// local grader does.
 
 import {
   readFileSync,
@@ -82,12 +85,16 @@ const argPath = process.argv[2];
 if (argPath !== undefined) {
   writeAllToStdout(reversedLines(readFileSync(argPath)));
 } else {
-  const names = readdirSync("/input").filter((name) => name.endsWith(".in"));
+  const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
+  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  const names = readdirSync(inputDir).filter((name) => name.endsWith(".in"));
   if (names.length !== 1) {
-    throw new Error(`expected exactly one .in file in /input, found ${names.length}`);
+    throw new Error(
+      `expected exactly one .in file in ${inputDir}, found ${names.length}`,
+    );
   }
   const id = names[0].slice(0, -3);
-  const answer = reversedLines(readFileSync(`/input/${names[0]}`));
-  mkdirSync("/output", { recursive: true });
-  writeFileSync(`/output/${id}.out`, answer);
+  const answer = reversedLines(readFileSync(`${inputDir}/${names[0]}`));
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(`${outputDir}/${id}.out`, answer);
 }
