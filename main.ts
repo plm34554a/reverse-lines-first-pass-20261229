@@ -45,8 +45,13 @@ function reversedLines(input) {
     pos = input.indexOf(0x0a, pos + 1);
   }
 
-  // The output holds every input byte; when the input lacks a final LF the
-  // last line gains one, so the answer is one byte longer in that case.
+  // Output-size invariant: the answer holds every line's content bytes
+  // unchanged plus exactly one LF per line. The input already carries one
+  // LF per line except possibly the last, so the output is exactly
+  // `length` bytes when the input ends with an LF and `length + 1` when
+  // the final line gains its missing LF -- never more, never less. That
+  // is why the preallocation below is exact and the copy loop ends with
+  // offset === output.length, with no slack to trim and no overflow.
   const endsWithNewline = input[length - 1] === 0x0a;
   const output = Buffer.alloc(endsWithNewline ? length : length + 1);
 
